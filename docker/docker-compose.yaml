@@ -8,6 +8,7 @@ services:
     image: rockchin/langbot:latest
     container_name: langbot_plugin_runtime
     volumes:
+      - ./data/plugin-runtime:/app/data/plugin-runtime
       - ./data/plugins:/app/data/plugins
       # Persist the v4 plugin artifact cache, dependency environments, and
       # per-installation data. Without this, recreating the container throws
