@@ -5,7 +5,7 @@ name: langbot
 services:
 
   langbot_plugin_runtime:
-    image: rockchin/langbot:latest
+    image: rockchin/langbot:v4.12.4
     container_name: langbot_plugin_runtime
     volumes:
       - ../files/langbot-plugin-runtime:/app/data/plugin-runtime
@@ -31,7 +31,7 @@ services:
       - langbot_network
 
   langbot_box:
-    image: rockchin/langbot:latest
+    image: rockchin/langbot:v4.12.4
     container_name: langbot_box
     profiles: ["box", "default", "all"]
     volumes:
@@ -65,7 +65,7 @@ services:
       - langbot_network
 
   langbot:
-    image: rockchin/langbot:latest
+    image: rockchin/langbot:v4.12.4
     container_name: langbot
     volumes:
       - ../files/langbot-data:/app/data
