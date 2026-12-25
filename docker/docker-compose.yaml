@@ -8,10 +8,10 @@ services:
     image: rockchin/langbot:v4.12.4
     container_name: langbot_plugin_runtime
     volumes:
-      # тот же каталог плагинов, что видит Core (через files/langbot-data)
-      - ../files/langbot-data/plugins:/app/data/plugins
-      # состояние рантайма — куда и написано в имени
-      - ../files/langbot-plugin-runtime:/app/data/plugin-runtime
+      # тот же каталог плагинов, что видит Core
+      - /opt/langbot/data/plugins:/app/data/plugins
+      # состояние рантайма — теперь вне каталога деплоя, переживает Redeploy
+      - /opt/langbot/plugin-runtime:/app/data/plugin-runtime
     ports:
       - 5401:5401
       - 8766:8766
@@ -37,9 +37,9 @@ services:
     container_name: langbot_box
     profiles: ["box", "default", "all"]
     volumes:
-      # источник и путь внутри контейнера ДОЛЖНЫ совпадать — Box создаёт
-      # песочницы через docker.sock хоста и передаёт туда хостовые пути
-      - /etc/dokploy/compose/just-apple-vending-langbot-u8be0g/code/files/langbot-box:/etc/dokploy/compose/just-apple-vending-langbot-u8be0g/code/files/langbot-box
+      # источник и путь внутри контейнера совпадают — Box создаёт песочницы
+      # через docker.sock хоста и передаёт туда хостовые пути
+      - /opt/langbot/box:/opt/langbot/box
     restart: on-failure
     environment:
       - TZ=Asia/Shanghai
@@ -48,8 +48,8 @@ services:
       - LANGBOT_BLOCKING_EXECUTOR_MAX_WORKERS=${LANGBOT_BLOCKING_EXECUTOR_MAX_WORKERS:-8}
       - LANGBOT_BLOCKING_EXECUTOR_MAX_PENDING=${LANGBOT_BLOCKING_EXECUTOR_MAX_PENDING:-128}
       - LANGBOT_BLOCKING_EXECUTOR_MAX_INFLIGHT_PER_SCOPE=${LANGBOT_BLOCKING_EXECUTOR_MAX_INFLIGHT_PER_SCOPE:-4}
-      - LANGBOT_BOX_ROOT=/etc/dokploy/compose/just-apple-vending-langbot-u8be0g/code/files/langbot-box
-      - LANGBOT_BOX_DATA_DIR=/etc/dokploy/compose/just-apple-vending-langbot-u8be0g/code/files/langbot-box/runtime
+      - LANGBOT_BOX_ROOT=/opt/langbot/box
+      - LANGBOT_BOX_DATA_DIR=/opt/langbot/box/runtime
     command: ["uv", "run", "--no-sync", "-m", "langbot_plugin.cli.__init__", "box"]
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:5410/readyz', timeout=3).getcode()==200 else 1)"]
@@ -64,7 +64,7 @@ services:
     image: rockchin/langbot-renderer:latest
     profiles: ["renderer", "all"]
     mem_limit: 1536m
-    restart: on-failure
+    restart: on_failure
     networks:
       - langbot_network
 
@@ -72,7 +72,7 @@ services:
     image: rockchin/langbot:v4.12.4
     container_name: langbot
     volumes:
-      - ../files/langbot-data:/app/data
+      - /opt/langbot/data:/app/data
     restart: on-failure
     environment:
       - TZ=Asia/Shanghai
