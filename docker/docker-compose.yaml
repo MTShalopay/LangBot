@@ -8,8 +8,10 @@ services:
     image: rockchin/langbot:v4.12.4
     container_name: langbot_plugin_runtime
     volumes:
+      # тот же каталог плагинов, что видит Core (через files/langbot-data)
+      - ../files/langbot-data/plugins:/app/data/plugins
+      # состояние рантайма — куда и написано в имени
       - ../files/langbot-plugin-runtime:/app/data/plugin-runtime
-      - ../files/langbot-plugins:/app/data/plugins
     ports:
       - 5401:5401
       - 8766:8766
@@ -35,17 +37,17 @@ services:
     container_name: langbot_box
     profiles: ["box", "default", "all"]
     volumes:
-      - ../files/langbot-box:/app/data/box
-      - /var/run/docker.sock:/var/run/docker.sock
+      - /etc/dokploy/compose/just-apple-vending-langbot-u8be0g/files/langbot-box:/etc/dokploy/compose/just-apple-vending-langbot-u8be0g/files/langbot-box
     restart: on-failure
     environment:
       - TZ=Asia/Shanghai
-      - LANGBOT_BOX_DATA_DIR=/app/data/box/runtime
       - LANGBOT_BOX_INSTANCE_ID=${LANGBOT_BOX_INSTANCE_ID:-}
       - LANGBOT_BOX_CONTROL_TOKEN=${LANGBOT_BOX_CONTROL_TOKEN:-}
       - LANGBOT_BLOCKING_EXECUTOR_MAX_WORKERS=${LANGBOT_BLOCKING_EXECUTOR_MAX_WORKERS:-8}
       - LANGBOT_BLOCKING_EXECUTOR_MAX_PENDING=${LANGBOT_BLOCKING_EXECUTOR_MAX_PENDING:-128}
       - LANGBOT_BLOCKING_EXECUTOR_MAX_INFLIGHT_PER_SCOPE=${LANGBOT_BLOCKING_EXECUTOR_MAX_INFLIGHT_PER_SCOPE:-4}
+      - LANGBOT_BOX_ROOT=/etc/dokploy/compose/just-apple-vending-langbot-u8be0g/files/langbot-box
+      - LANGBOT_BOX_DATA_DIR=/etc/dokploy/compose/just-apple-vending-langbot-u8be0g/files/langbot-box/runtime
     command: ["uv", "run", "--no-sync", "-m", "langbot_plugin.cli.__init__", "box"]
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:5410/readyz', timeout=3).getcode()==200 else 1)"]
